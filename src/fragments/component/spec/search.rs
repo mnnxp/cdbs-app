@@ -198,6 +198,11 @@ impl Component for SearchSpecsTags {
             false
         } else {
             self.props = props;
+            self.ipt_timer = None;
+            self.specs_search_loading = false;
+            self.search_specs.clear();
+            self.found_specs.clear();
+            self.added_specs.clear();
             true
         }
     }

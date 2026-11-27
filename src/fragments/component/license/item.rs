@@ -96,6 +96,9 @@ impl Component for ComponentLicenseTag {
             false
         } else {
             self.props = props;
+            self.get_result_delete = false;
+            self.open_license_info = false;
+            self.error = None;
             true
         }
     }

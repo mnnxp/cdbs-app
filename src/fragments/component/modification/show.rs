@@ -169,6 +169,12 @@ impl Component for ModificationsTableCard {
         } else {
             self.component_uuid = props.component_uuid.clone();
             self.props = props;
+            self.modifications.clear();
+            self.select_modification_uuid.clear();
+            self.current_items = 0;
+            self.skip_change_page = false;
+            self.page_set.to(1);
+            self.link.send_message(Msg::RequestComponentModificationsData);
             true
         }
     }

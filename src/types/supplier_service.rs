@@ -119,7 +119,7 @@ impl From<&ServiceUpdatePreData> for ServiceUpdateData {
 }
 
 // for arguments users query
-#[derive(Serialize, Deserialize, Clone, Default, Debug)]
+#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct ServicesQueryArg {
     pub services_uuids:  Option<Vec<UUID>>,

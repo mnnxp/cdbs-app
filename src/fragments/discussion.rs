@@ -327,6 +327,10 @@ impl Component for DiscussionCommentsBlock {
             false
         } else {
             self.props = props;
+            self.discussion = None;
+            self.replies.clear();
+            self.error = None;
+            self.link.send_message(Msg::ResetCommentFields);
             // Update comments for new discussion
             self.link.send_message(Msg::FetchDiscussions);
             true

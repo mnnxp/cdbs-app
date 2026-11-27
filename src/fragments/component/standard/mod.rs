@@ -183,6 +183,7 @@ impl Component for ComponentStandardsCard {
             for standards in props.component_standards.iter() {
                 self.standard_uuids.insert(standards.uuid.clone());
             };
+            self.component_standards = props.component_standards.clone();
             self.hide_add_standard_modal = true;
             self.props = props;
             true

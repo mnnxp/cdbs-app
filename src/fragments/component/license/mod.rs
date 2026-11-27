@@ -183,6 +183,7 @@ impl Component for ComponentLicensesTags {
             for license in props.component_licenses.iter() {
                 self.license_ids.insert(license.id);
             };
+            self.component_licenses = props.component_licenses.clone();
             self.hide_add_license_modal = true;
             self.props = props;
             true

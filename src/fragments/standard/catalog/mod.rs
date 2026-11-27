@@ -96,11 +96,16 @@ impl Component for CatalogStandards {
         true
     }
 
-    fn change(&mut self, _props: Self::Properties) -> ShouldRender {
-        // Should only return "true" if new properties are different to
-        // previously received properties.
-        // This standard has no properties so we will always return "false".
-        false
+    fn change(&mut self, props: Self::Properties) -> ShouldRender {
+        if self.props.arguments == props.arguments && self.props.show_create_btn == props.show_create_btn {
+            false
+        } else {
+            self.props = props;
+            self.list.clear();
+            self.error = None;
+            self.link.send_message(Msg::GetList);
+            true
+        }
     }
 
     fn view(&self) -> Html {

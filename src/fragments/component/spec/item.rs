@@ -174,8 +174,16 @@ impl Component for SpecTagItem {
         true
     }
 
-    fn change(&mut self, _props: Self::Properties) -> ShouldRender {
-        false
+    fn change(&mut self, props: Self::Properties) -> ShouldRender {
+        if self.props.component_uuid == props.component_uuid &&
+        self.props.spec.spec_id == props.spec.spec_id {
+            false
+        } else {
+            self.props = props;
+            self.get_result_delete = false;
+            self.error = None;
+            true
+        }
     }
 
     fn view(&self) -> Html {

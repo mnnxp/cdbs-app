@@ -123,7 +123,7 @@ impl From<&StandardUpdatePreData> for StandardUpdateData {
 }
 
 // for arguments users query
-#[derive(Serialize, Deserialize, Clone, Default, Debug)]
+#[derive(Serialize, Deserialize, Clone, Default, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct StandardsQueryArg {
     pub standards_uuids:  Option<Vec<UUID>>,

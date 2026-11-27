@@ -83,6 +83,8 @@ impl Component for ImgShowcase {
             false
         } else {
             self.props = props;
+            self.selected_img = 0;
+            self.show_image = false;
             self.link.send_message(Msg::ParsingFiles);
             debug!("change: {:?}", self.props.file_arr.len());
             true

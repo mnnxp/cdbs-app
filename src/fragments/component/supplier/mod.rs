@@ -253,6 +253,7 @@ impl Component for ComponentSuppliersCard {
             for company in props.component_suppliers.iter() {
                 self.company_uuids.insert(company.supplier.uuid.clone());
             };
+            self.component_suppliers = props.component_suppliers.clone();
             self.hide_set_supplier_modal = true;
             self.search_text.clear();
             self.search_results.clear();

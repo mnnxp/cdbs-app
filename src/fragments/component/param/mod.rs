@@ -230,11 +230,17 @@ impl Component for ComponentParamsTags {
         if self.props.component_uuid == props.component_uuid {
             false
         } else {
+            self.total_items = props.params_count;
+            self.props = props;
+            self.component_params.clear();
+            self.request_add_param_id = 0;
+            self.request_set_param_value.clear();
+            self.current_items = 0;
+            self.page_set.to(1);
             self.hide_add_param_modal = true;
             self.hide_import_param_modal = true;
             self.param_ids = BTreeSet::new();
-            self.total_items = props.params_count;
-            self.props = props;
+            self.link.send_message(Msg::RequestComponentParams);
             true
         }
     }

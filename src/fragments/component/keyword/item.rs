@@ -85,8 +85,16 @@ impl Component for KeywordTagItem {
         true
     }
 
-    fn change(&mut self, _props: Self::Properties) -> ShouldRender {
-        false
+    fn change(&mut self, props: Self::Properties) -> ShouldRender {
+        if self.props.component_uuid == props.component_uuid &&
+        self.props.keyword.id == props.keyword.id {
+            false
+        } else {
+            self.props = props;
+            self.get_result_delete = false;
+            self.error = None;
+            true
+        }
     }
 
     fn view(&self) -> Html {

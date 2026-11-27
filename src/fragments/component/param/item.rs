@@ -144,11 +144,13 @@ impl Component for ComponentParamTag {
               self.props.param_data.value == props.param_data.value {
             false
         } else {
-            self.hide_edit_param_value = true;
-            self.get_confirm = 0;
             self.current_param_value = props.param_data.value.clone();
             self.request_set_param_value = props.param_data.value.clone();
             self.props = props;
+            self.hide_edit_param_value = true;
+            self.get_confirm = 0;
+            self.get_result_delete = false;
+            self.error = None;
             true
         }
     }

@@ -267,6 +267,15 @@ impl Component for ModificationsTableEdit {
         } else {
             self.total_items = props.modifications_count;
             self.props = props;
+            self.current_modifications.clear();
+            self.select_modification_uuid.clear();
+            self.invalid_modification_uuids.clear();
+            self.open_add_modification_card = false;
+            self.open_edit_modification_card = false;
+            self.skip_change_page = false;
+            self.current_items = 0;
+            self.page_set.to(1);
+            self.link.send_message(Msg::RequestComponentModificationsData);
             true
         }
     }

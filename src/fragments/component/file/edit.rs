@@ -102,7 +102,10 @@ impl Component for ManageComponentFilesCard {
         if self.props.component_uuid == props.component_uuid {
             false
         } else {
+            self.total_items = props.files_count;
             self.props = props;
+            self.request_upload_data.clear();
+            self.commit_msg.clear();
             true
         }
     }

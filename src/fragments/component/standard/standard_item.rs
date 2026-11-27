@@ -107,6 +107,9 @@ impl Component for ComponentStandardItem {
             true => false,
             false => {
                 self.props = props;
+                self.get_confirm.clear();
+                self.get_result_delete = false;
+                self.error = None;
                 true
             },
         }

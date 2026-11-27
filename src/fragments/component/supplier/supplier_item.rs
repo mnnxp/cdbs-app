@@ -146,6 +146,9 @@ impl Component for ComponentSupplierItem {
             false
         } else {
             self.props = props;
+            self.get_confirm.clear();
+            self.company_data = None;
+            self.open_company_info = false;
             self.get_result_delete = false;
             true
         }

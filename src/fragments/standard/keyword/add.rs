@@ -207,8 +207,20 @@ impl Component for AddKeywordsTags {
         true
     }
 
-    fn change(&mut self, _props: Self::Properties) -> ShouldRender {
-        false
+    fn change(&mut self, props: Self::Properties) -> ShouldRender {
+        if self.props.standard_uuid == props.standard_uuid &&
+        self.props.standard_keywords.len() == props.standard_keywords.len() {
+            false
+        } else {
+            self.props = props;
+            self.ipt_index = 0;
+            self.ipt_keyword.clear();
+            self.add_keywords.clear();
+            self.new_keywords.clear();
+            self.bad_keyword = false;
+            self.request_add_keyword = 0;
+            true
+        }
     }
 
     fn view(&self) -> Html {
