@@ -127,6 +127,8 @@ impl Component for FilesOfFilesetCard {
         } else {
             debug!("Parsing files for fileset: {:?}, {}", props.select_fileset.uuid, props.show_card);
             self.props = props;
+            self.page_set.to(1);
+            self.current_items = 0;
             self.link.send_message(Msg::RequestFilesOfFileset);
             true
         }

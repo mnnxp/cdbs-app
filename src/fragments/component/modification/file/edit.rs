@@ -176,9 +176,14 @@ impl Component for ManageModificationFilesCard {
             false
         } else {
             debug!("update modification files {:?}", props.modification_uuid);
+            self.total_items = props.files_count;
             self.props = props;
+            self.commit_msg.clear();
+            self.request_upload_data.clear();
             self.files_deleted_list.clear();
             self.files_list.clear();
+            self.page_set.to(1);
+            self.current_items = 0;
             self.link.send_message(Msg::RequestModificationFilesList);
             true
         }
@@ -229,6 +234,8 @@ impl Component for ManageModificationFilesCard {
                     <Paginate
                         callback_change={onclick_paginate}
                         current_items={self.current_items}
+                        current_page={Some(self.page_set.current_page)}
+                        per_page={Some(self.page_set.per_page)}
                         total_items={self.total_items}
                         />
                 </div>

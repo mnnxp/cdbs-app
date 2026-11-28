@@ -132,6 +132,8 @@ impl Component for ComponentFilesBlock {
             self.props = props;
             self.files_deleted_list.clear();
             self.files_list.clear();
+            self.page_set.to(1);
+            self.current_items = 0;
             self.link.send_message(Msg::RequestComponentFilesList);
             true
         }
@@ -162,6 +164,8 @@ impl Component for ComponentFilesBlock {
             <Paginate
                 callback_change={onclick_paginate}
                 current_items={self.current_items}
+                current_page={Some(self.page_set.current_page)}
+                per_page={Some(self.page_set.per_page)}
                 total_items={self.total_items}
                 />
         </>}

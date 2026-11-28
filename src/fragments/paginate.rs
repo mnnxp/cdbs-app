@@ -90,11 +90,19 @@ impl Component for Paginate {
     }
 
     fn change(&mut self, props: Self::Properties) -> ShouldRender {
-        if  self.props.current_items == props.current_items &&
+        if self.props.current_items == props.current_items &&
+        self.props.current_page == props.current_page &&
         self.props.per_page == props.per_page &&
         self.props.total_items == props.total_items {
             false
         } else {
+            if let Some(cp) = props.current_page {
+                if self.page_set.current_page != cp {
+                    self.page_set.to(cp);
+                    self.new_page = cp;
+                    self.is_manual_page = false;
+                }
+            }
             self.props = props;
             self.link.send_message(Msg::CalcPages);
             true

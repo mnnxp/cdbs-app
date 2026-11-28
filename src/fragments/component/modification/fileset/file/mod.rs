@@ -160,6 +160,7 @@ impl Component for FilesetFilesBlock {
                 // get the current number of files if new ones have been uploaded
                 self.link.send_message(Msg::RequestFilesetFilesCount);
             }
+            self.total_items = props.select_fileset.files_count;
             self.props = props;
             self.link.send_message(Msg::RequestFilesOfFileset);
             true

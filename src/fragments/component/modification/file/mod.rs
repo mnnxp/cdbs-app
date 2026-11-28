@@ -118,6 +118,8 @@ impl Component for ModificationFilesTableCard {
             debug!("update modification files {:?}", props.modification_uuid);
             self.props = props;
             self.files_list.clear();
+            self.page_set.to(1);
+            self.current_items = 0;
             self.link.send_message(Msg::RequestModificationFilesList);
             true
         }
@@ -148,6 +150,8 @@ impl Component for ModificationFilesTableCard {
                 <Paginate
                     callback_change={onclick_paginate}
                     current_items={self.current_items}
+                    current_page={Some(self.page_set.current_page)}
+                    per_page={Some(self.page_set.per_page)}
                     total_items={Some(self.props.files_count)}
                     />
             </div>

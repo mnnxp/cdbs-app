@@ -183,6 +183,10 @@ impl Component for CatalogComponents {
             false
         } else {
             self.props = props;
+            if arguments_changed {
+                self.page_set.to(1);
+                self.current_items = 0;
+            }
             if self.props.component_list.is_none() {
                 self.link.send_message(Msg::GetList);
             }
