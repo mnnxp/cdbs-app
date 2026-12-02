@@ -91,11 +91,12 @@ pub fn res_file_btn(onclick: Callback<MouseEvent>, filename: String) -> Html {
   }
 }
 
+/// Loading indicator
 pub fn res_loading_state() -> Html {
     html! {
         <div class="has-text-centered">
             <span class="icon is-large">
-                <i class="fas fa-spinner fa-pulse fa-2x"></i>
+                <img src="/icons/mini_loading.svg" alt="" />
             </span>
         </div>
     }
