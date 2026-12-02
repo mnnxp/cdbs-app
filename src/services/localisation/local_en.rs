@@ -531,4 +531,6 @@ pub(crate) const LOCAL_EN: [&str; MAX_KEY] = [
     "This key will only be shown once. Copy and store it securely. It cannot be recovered if lost.",
     "Got it",
     "Screenshot",
+    "Open-source multi-CAD hub for 3D models and drawings",
+    "Browse all",
 ];

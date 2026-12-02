@@ -1060,5 +1060,9 @@ pub(crate) enum LocaleKey {
     GotIt,
     /// Screenshot
     Screenshot,
+    /// Open-source multi-CAD hub for 3D models and drawings
+    PlatformDescription,
+    /// Browse all
+    BrowseAll,
     _Count,
 }

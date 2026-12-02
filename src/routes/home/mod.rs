@@ -68,8 +68,8 @@ impl Component for Home {
             <div class={classes!("tile", "is-ancestor", "is-vertical")}>
                 <div class="tile is-child hero">
                     <div class={classes!("hero-body", "container", "pb-0")}>
-                        <h1 class="title is-1" title="CADBase" style="margin-bottom: 0; position: initial;">
-                            <svg position="initial" viewBox="0 0 145 35" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <h1 class="title is-1" title="CADBase">
+                            <svg viewBox="0 0 145 35" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
                                     <g id="1-copy" transform="translate(-136.000000, -89.000000)">
                                         <g id="LOGO" transform="translate(136.000000, 89.000000)">
@@ -90,17 +90,7 @@ impl Component for Home {
                                 </g>
                             </svg>
                         </h1>
-                        <div class="media">
-                            <div class="media-left">
-                                <h2 class="subtitle"> {LocaleKey::Engineer.get_value()} </h2>
-                            </div>
-                            <div class="media-content">
-                                <h2 class="subtitle" style="text-align: center"> {LocaleKey::Component.get_value()} </h2>
-                            </div>
-                            <div class="media-right">
-                                <h2 class="subtitle"> {LocaleKey::Supplier.get_value()} </h2>
-                            </div>
-                        </div>
+                        <h2 class="subtitle"> {LocaleKey::PlatformDescription.get_value()} </h2>
                     </div>
                 </div>
                 {self.search_block()}
@@ -125,9 +115,14 @@ impl Home {
                             </span>
                         </div>
                         <div class="control">
-                            <button class="button is-info search-button" type="submit" onclick={onclick_open_search}>{LocaleKey::Search.get_value()}</button>
+                            <button class="button is-info search-button" type="submit" onclick={onclick_open_search.clone()}>{LocaleKey::Search.get_value()}</button>
                         </div>
                     </form>
+                    <span class="is-hidden-mobile mr-1"></span>
+                    <div class="is-hidden-tablet mt-1"></div>
+                    <div class="block">
+                        <button class="button is-success is-fullwidth" onclick={onclick_open_search}>{LocaleKey::BrowseAll.get_value()}</button>
+                    </div>
                 </div>
             </div>
         }
