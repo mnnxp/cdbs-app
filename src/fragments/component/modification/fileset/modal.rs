@@ -8,6 +8,7 @@ use wasm_bindgen_futures::spawn_local;
 use crate::services::{LocaleKey, resp_parsing, unique_id};
 use crate::error::Error;
 use crate::fragments::list_errors::ListErrors;
+use crate::fragments::switch_icon::res_loading_state;
 use crate::fragments::modal::ModalBlock;
 use crate::types::{UUID, Program, FilesetProgramInfo};
 use crate::gqls::make_query;
@@ -247,8 +248,7 @@ impl AddModificationFilesetsModal {
                     {if self.loading && self.programs.is_empty() {
                         html!{
                             <div class="panel-block is-justify-content-center has-text-grey py-4">
-                                <span class="icon mr-2"><i class="fas fa-spinner fa-pulse"></i></span>
-                                {LocaleKey::Uploading.get_value()}
+                                {res_loading_state()}
                             </div>
                         }
                     } else if self.filtered_programs.is_empty() {
@@ -270,7 +270,7 @@ impl AddModificationFilesetsModal {
             {if self.creating {
                 html!{
                     <div class="notification is-small is-info is-light mt-3 py-2 has-text-centered">
-                        <span class="icon mr-1"><i class="fas fa-spinner fa-pulse"></i></span>
+                        {res_loading_state()}
                         {LocaleKey::SavingSelection.get_value()}
                     </div>
                 }
