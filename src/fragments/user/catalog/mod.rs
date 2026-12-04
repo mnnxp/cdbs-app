@@ -8,6 +8,7 @@ use log::debug;
 use crate::error::Error;
 use crate::fragments::buttons::ft_change_view_btn;
 use crate::fragments::{ListState, list_errors::ListErrors, list_empty::ListEmpty};
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::services::resp_parsing;
 use crate::types::{ShowUserShort, UsersQueryArg};
 use crate::gqls::make_query;
@@ -31,7 +32,8 @@ pub struct CatalogUsers {
     link: ComponentLink<Self>,
     props: Props,
     show_type: ListState,
-    list: Vec<ShowUserShort>
+    list: Vec<ShowUserShort>,
+    loading: bool,
 }
 
 impl Component for CatalogUsers {
@@ -44,7 +46,8 @@ impl Component for CatalogUsers {
             link,
             props,
             show_type: ListState::get_from_storage(),
-            list: Vec::new()
+            list: Vec::new(),
+            loading: true,
         }
     }
 
@@ -66,6 +69,7 @@ impl Component for CatalogUsers {
                 ListState::set_to_storage(&self.show_type);
             },
             Msg::GetList => {
+                self.loading = true;
                 let ipt_users_arg = match &self.props.arguments {
                     Some(ref arg) => Some(get_users_short_list::IptUsersArg {
                         usersUuids: arg.users_uuids.clone(),
@@ -85,6 +89,7 @@ impl Component for CatalogUsers {
                 });
             },
             Msg::UpdateList(res) => {
+                self.loading = false;
                 match resp_parsing(res, "users") {
                     Ok(result) => self.list = result,
                     Err(err) => link.send_message(Msg::ResponseError(err)),
@@ -122,6 +127,8 @@ impl Component for CatalogUsers {
                   {ft_change_view_btn(onclick_change_view, &self.show_type)}
                 </div>
               </div>
+              <div class="has-overlay">
+              {res_loading_overlay(self.loading)}
               {if self.list.is_empty() {
                 html!{<ListEmpty />}
               } else { html!{
@@ -129,6 +136,7 @@ impl Component for CatalogUsers {
                   {for self.list.iter().map(|x| self.show_card(&x))}
                 </div>
               }}}
+              </div>
             </div>
         }
     }

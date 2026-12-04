@@ -8,6 +8,7 @@ use graphql_client::GraphQLQuery;
 use log::debug;
 
 use crate::fragments::buttons::ft_change_view_btn;
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::routes::AppRoute;
 use crate::error::Error;
 use crate::fragments::{list_errors::ListErrors, list_empty::ListEmpty};
@@ -30,7 +31,8 @@ pub struct CatalogCompanies {
     link: ComponentLink<Self>,
     props: Props,
     show_type: ListState,
-    list: Vec<ShowCompanyShort>
+    list: Vec<ShowCompanyShort>,
+    loading: bool,
 }
 
 #[derive(Properties, Clone)]
@@ -49,7 +51,8 @@ impl Component for CatalogCompanies {
             link,
             props,
             show_type: ListState::get_from_storage(),
-            list: Vec::new()
+            list: Vec::new(),
+            loading: true,
         }
     }
 
@@ -70,6 +73,7 @@ impl Component for CatalogCompanies {
                 ListState::set_to_storage(&self.show_type);
             },
             Msg::GetList => {
+                self.loading = true;
                 let ipt_companies_arg = match &self.props.arguments {
                     Some(ref arg) => Some(get_companies_short_list::IptCompaniesArg {
                         companiesUuids: arg.companies_uuids.clone(),
@@ -92,10 +96,11 @@ impl Component for CatalogCompanies {
                 });
             },
             Msg::UpdateList(res) => {
-              match resp_parsing(res, "companies") {
-                  Ok(result) => self.list = result,
-                  Err(err) => link.send_message(Msg::ResponseError(err)),
-              }
+                self.loading = false;
+                match resp_parsing(res, "companies") {
+                    Ok(result) => self.list = result,
+                    Err(err) => link.send_message(Msg::ResponseError(err)),
+                }
             },
             Msg::ResponseError(err) => self.error = Some(err),
             Msg::ClearError => self.error = None,
@@ -139,6 +144,8 @@ impl Component for CatalogCompanies {
                     </div>
                 </div>
               </div>
+              <div class="has-overlay">
+              {res_loading_overlay(self.loading)}
               {if self.list.is_empty() {
                 html!{<ListEmpty />}
               } else { html!{
@@ -146,6 +153,7 @@ impl Component for CatalogCompanies {
                   {for self.list.iter().map(|x| self.show_card(&x))}
                 </div>
               }}}
+              </div>
             </div>
         }
     }

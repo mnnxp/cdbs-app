@@ -9,6 +9,7 @@ use graphql_client::GraphQLQuery;
 use crate::error::Error;
 use crate::fragments::buttons::ft_change_view_btn;
 use crate::fragments::{list_errors::ListErrors, list_empty::ListEmpty};
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::types::{ShowServiceShort, ServicesQueryArg};
 use crate::services::resp_parsing;
 use crate::gqls::make_query;
@@ -28,7 +29,8 @@ pub struct CatalogServices {
     link: ComponentLink<Self>,
     props: Props,
     show_type: ListState,
-    list: Vec<ShowServiceShort>
+    list: Vec<ShowServiceShort>,
+    loading: bool,
 }
 
 #[derive(Properties, Clone)]
@@ -46,7 +48,8 @@ impl Component for CatalogServices {
             link,
             props,
             show_type: ListState::get_from_storage(),
-            list: Vec::new()
+            list: Vec::new(),
+            loading: true,
         }
     }
 
@@ -67,6 +70,7 @@ impl Component for CatalogServices {
                 ListState::set_to_storage(&self.show_type);
             },
             Msg::GetList => {
+                self.loading = true;
                 let ipt_services_arg = self.props.arguments.as_ref().map(|arg| {
                     get_services_short_list::IptServicesArg {
                         servicesUuids: arg.services_uuids.clone(),
@@ -84,10 +88,11 @@ impl Component for CatalogServices {
                 });
             },
             Msg::UpdateList(res) => {
-              match resp_parsing::<Vec<ShowServiceShort>>(res, "services") {
-                Ok(result) => self.list = result,
-                Err(err) => link.send_message(Msg::ResponseError(err)),
-              }
+                self.loading = false;
+                match resp_parsing::<Vec<ShowServiceShort>>(res, "services") {
+                    Ok(result) => self.list = result,
+                    Err(err) => link.send_message(Msg::ResponseError(err)),
+                }
           },
           Msg::ResponseError(err) => self.error = Some(err),
           Msg::ClearError => self.error = None,
@@ -123,6 +128,8 @@ impl Component for CatalogServices {
                     </div>
                 </div>
               </div>
+              <div class="has-overlay">
+              {res_loading_overlay(self.loading)}
               {if self.list.is_empty() {
                 html!{<ListEmpty />}
               } else { html!{
@@ -130,6 +137,7 @@ impl Component for CatalogServices {
                   {for self.list.iter().map(|x| self.show_card(&x))}
                 </div>
               }}}
+              </div>
             </div>
         }
     }

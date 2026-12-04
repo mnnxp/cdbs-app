@@ -10,6 +10,7 @@ use wasm_bindgen_futures::spawn_local;
 use crate::error::Error;
 use crate::fragments::buttons::ft_change_view_btn;
 use crate::fragments::modal::ModalBlock;
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::fragments::paginate::Paginate;
 use crate::fragments::{list_errors::ListErrors, list_empty::ListEmpty};
 use crate::routes::component::CreateComponent;
@@ -46,6 +47,7 @@ pub struct CatalogComponents {
     show_add_component: bool,
     page_set: PaginateSet,
     current_items: i64,
+    loading: bool,
 }
 
 #[derive(Properties, Clone)]
@@ -74,6 +76,7 @@ impl Component for CatalogComponents {
             show_add_component: false,
             page_set: PaginateSet::set(Some(1), Some(20)),
             current_items: 0,
+            loading: true,
         }
     }
 
@@ -94,6 +97,7 @@ impl Component for CatalogComponents {
                 ListState::set_to_storage(&self.show_type);
             },
             Msg::GetList => {
+                self.loading = true;
                 let ipt_components_arg = match &self.props.arguments {
                     Some(ref arg) => Some(get_components_short_list::IptComponentsArg {
                         componentsUuids: arg.components_uuids.clone(),
@@ -129,6 +133,7 @@ impl Component for CatalogComponents {
                 });
             },
             Msg::UpdateList(res) => {
+                self.loading = false;
                 match resp_parsing(res, "components") {
                     Ok(result) => {
                         self.list = result;
@@ -215,6 +220,8 @@ impl Component for CatalogComponents {
                     </div>
                 </div>
               </div>
+            <div class="has-overlay">
+              {res_loading_overlay(self.loading)}
               {match self.props.component_list {
                 Some(ref list) => self.show_list(list),
                 None if self.props.show_paginate => html!{<>
@@ -230,6 +237,7 @@ impl Component for CatalogComponents {
                 </>},
                 None => self.show_list(&self.list),
               }}
+            </div>
             </div>
         }
     }

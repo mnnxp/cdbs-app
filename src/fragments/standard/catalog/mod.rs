@@ -11,6 +11,7 @@ use crate::fragments::buttons::ft_change_view_btn;
 use crate::routes::AppRoute;
 use crate::error::Error;
 use crate::fragments::{list_errors::ListErrors, list_empty::ListEmpty};
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::types::{ShowStandardShort, StandardsQueryArg};
 use crate::services::{LocaleKey, resp_parsing};
 use crate::gqls::make_query;
@@ -30,7 +31,8 @@ pub struct CatalogStandards {
     link: ComponentLink<Self>,
     props: Props,
     show_type: ListState,
-    list: Vec<ShowStandardShort>
+    list: Vec<ShowStandardShort>,
+    loading: bool,
 }
 
 #[derive(Properties, Clone)]
@@ -49,7 +51,8 @@ impl Component for CatalogStandards {
             link,
             props,
             show_type: ListState::get_from_storage(),
-            list: Vec::new()
+            list: Vec::new(),
+            loading: true,
         }
     }
 
@@ -70,6 +73,7 @@ impl Component for CatalogStandards {
                 ListState::set_to_storage(&self.show_type);
             },
             Msg::GetList => {
+                self.loading = true;
                 let ipt_standards_arg = self.props.arguments.as_ref().map(|arg| {
                     get_standards_short_list::IptStandardsArg {
                         standardsUuids: arg.standards_uuids.clone(),
@@ -85,10 +89,11 @@ impl Component for CatalogStandards {
                 });
             },
             Msg::UpdateList(res) => {
-              match resp_parsing::<Vec<ShowStandardShort>>(res, "standards") {
-                Ok(result) => self.list = result,
-                Err(err) => link.send_message(Msg::ResponseError(err)),
-              }
+                self.loading = false;
+                match resp_parsing::<Vec<ShowStandardShort>>(res, "standards") {
+                    Ok(result) => self.list = result,
+                    Err(err) => link.send_message(Msg::ResponseError(err)),
+                }
           },
           Msg::ResponseError(err) => self.error = Some(err),
           Msg::ClearError => self.error = None,
@@ -132,6 +137,8 @@ impl Component for CatalogStandards {
                     </div>
                 </div>
               </div>
+              <div class="has-overlay">
+              {res_loading_overlay(self.loading)}
               {if self.list.is_empty() {
                 html!{<ListEmpty />}
               } else { html!{
@@ -139,6 +146,7 @@ impl Component for CatalogStandards {
                   {for self.list.iter().map(|x| self.show_card(&x))}
                 </div>
               }}}
+              </div>
             </div>
         }
     }
