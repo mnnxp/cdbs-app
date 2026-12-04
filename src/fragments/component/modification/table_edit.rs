@@ -227,6 +227,7 @@ impl Component for ModificationsTableEdit {
                 if self.open_edit_modification_card {
                     link.send_message(Msg::Focuser);
                 } else {
+                    self.skip_change_page = false;
                     link.send_message(Msg::RequestComponentModificationsData);
                 }
             },
