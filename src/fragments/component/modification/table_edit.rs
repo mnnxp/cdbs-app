@@ -8,6 +8,7 @@ use super::ModificationEdit;
 use super::table::ModificationsTable;
 use crate::error::Error;
 use crate::fragments::component::modification::ImportModificationsData;
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::fragments::paginate::Paginate;
 use crate::fragments::buttons::ft_add_btn;
 use crate::fragments::list_errors::ListErrors;
@@ -40,6 +41,7 @@ pub struct ModificationsTableEdit {
     page_set: PaginateSet,
     current_items: i64,
     total_items: i64,
+    loading: bool,
 }
 
 pub enum Msg {
@@ -80,6 +82,7 @@ impl Component for ModificationsTableEdit {
             page_set: PaginateSet::new(),
             current_items: 0,
             total_items,
+            loading: true,
         }
     }
 
@@ -112,8 +115,10 @@ impl Component for ModificationsTableEdit {
             },
             Msg::RequestComponentModificationsData => {
                 if self.props.current_component_uuid.len() != 36 {
+                    self.loading = false;
                     return true
                 }
+                self.loading = true;
                 let component_uuid = self.props.current_component_uuid.clone();
                 // if a new modification is added, only it is requested, and sorting with pagination is not required
                 let (filter, ipt_sort, ipt_paginate) = match self.open_add_modification_card {
@@ -170,6 +175,7 @@ impl Component for ModificationsTableEdit {
                 self.open_edit_modification_card = false;
             },
             Msg::GetComponentModificationsResult(res) => {
+                self.loading = false;
                 match resp_parsing(res, "componentModifications") {
                     Ok(result) => {
                         self.invalid_modification_uuids.clear();
@@ -327,7 +333,8 @@ impl ModificationsTableEdit {
             }
         }
         html!{
-            <div class="card-content">
+            <div class="card-content has-overlay">
+                {res_loading_overlay(self.loading)}
                 <ModificationsTable
                     modifications={modifications}
                     select_modification_uuid={self.select_modification_uuid.clone()}

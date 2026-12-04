@@ -4,6 +4,7 @@ use wasm_bindgen_futures::spawn_local;
 use log::debug;
 use crate::error::Error;
 use crate::fragments::list_errors::ListErrors;
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::fragments::paginate::Paginate;
 use crate::services::content_adapter::{DateDisplay, Markdownable};
 use crate::services::{LocaleKey, resp_parsing, set_focus};
@@ -33,6 +34,7 @@ pub struct ModificationsTableCard {
     skip_change_page: bool,
     page_set: PaginateSet,
     current_items: i64,
+    loading: bool,
 }
 
 pub enum Msg {
@@ -64,6 +66,7 @@ impl Component for ModificationsTableCard {
             skip_change_page: false,
             page_set: PaginateSet::new(),
             current_items: 0,
+            loading: true,
         }
     }
 
@@ -80,8 +83,10 @@ impl Component for ModificationsTableCard {
         match msg {
             Msg::RequestComponentModificationsData => {
                 if self.component_uuid.len() != 36 {
+                    self.loading = false;
                     return true
                 }
+                self.loading = true;
                 let component_uuid = self.component_uuid.clone();
                 let ipt_sort = Some(get_component_modifications::IptSort {
                     byField: "name".to_string(),
@@ -104,6 +109,7 @@ impl Component for ModificationsTableCard {
                 })
             },
             Msg::GetComponentModificationsResult(res) => {
+                self.loading = false;
                 match resp_parsing(res, "componentModifications") {
                     Ok(result) => {
                         self.modifications = result;
@@ -217,7 +223,8 @@ impl ModificationsTableCard {
         let onclick_paginate = self.link.callback(|page_set| Msg::ChangePaginate(page_set));
         let onclick_select_modification = self.link.callback(|value: UUID| Msg::SelectModification(value));
         html!{
-            <div class="card-content">
+            <div class="card-content has-overlay">
+                {res_loading_overlay(self.loading)}
                 <ModificationsTable
                     modifications={self.modifications.clone()}
                     select_modification_uuid={self.select_modification_uuid.clone()}
@@ -247,7 +254,8 @@ impl ModificationsTableCard {
                     <header class="card-header has-background-info-light">
                         <p class="card-header-title">{LocaleKey::SelectedModificationData.get_value()}</p>
                     </header>
-                    <div class="card-content" style="padding-top: 0px;">
+                    <div class="card-content has-overlay">
+                        {res_loading_overlay(self.loading)}
                         <div class="content">
                             <div class="column" title={LocaleKey::ModificationName.get_value()}>
                                 <p class="overflow-title has-text-weight-bold is-size-5">

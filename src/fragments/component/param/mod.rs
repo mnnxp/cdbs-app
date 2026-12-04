@@ -16,6 +16,7 @@ use crate::error::Error;
 use crate::fragments::buttons::ft_add_btn;
 use crate::fragments::list_errors::ListErrors;
 use crate::fragments::modal::ModalBlock;
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::fragments::paginate::Paginate;
 use crate::types::{ComponentParam, PaginateSet, Param, ParamValue, UUID};
 use crate::services::{get_classes_table, LocaleKey, resp_parsing, resp_parsing_two_level};
@@ -49,6 +50,7 @@ pub struct ComponentParamsTags {
     page_set: PaginateSet,
     current_items: i64,
     total_items: i64,
+    loading: bool,
 }
 
 #[derive(Clone)]
@@ -89,6 +91,7 @@ impl Component for ComponentParamsTags {
             page_set: PaginateSet::set(Some(1), Some(10)),
             current_items: 0,
             total_items,
+            loading: true,
         }
     }
 
@@ -140,8 +143,10 @@ impl Component for ComponentParamsTags {
             },
             Msg::RequestComponentParams => {
                 if self.props.component_uuid.len() != 36 {
+                    self.loading = false;
                     return true
                 }
+                self.loading = true;
                 let component_uuid = self.props.component_uuid.clone();
                 let ipt_paginate = Some(get_component_params::IptPaginate {
                     currentPage: self.page_set.current_page,
@@ -178,6 +183,7 @@ impl Component for ComponentParamsTags {
                 }
             },
             Msg::GetComponentParamsResult(res) => {
+                self.loading = false;
                 match resp_parsing_two_level(res, "component", "componentParams") {
                     Ok(result) => {
                         debug!("componentParams: {:?}", result);
@@ -317,6 +323,7 @@ impl ComponentParamsTags {
                         </tr>
                     </thead>
                     <tbody>
+                        {res_loading_overlay(self.loading)}
                         {for self.component_params.iter().enumerate().map(|(numer, data)| {
                             match self.param_ids.get(&data.param.param_id) {
                                 Some(_) => html!{

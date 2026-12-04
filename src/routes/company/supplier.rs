@@ -222,6 +222,8 @@ impl Component for ShowSupplierCompany {
             false
         } else {
             self.props = props;
+            self.company = None;
+            self.error = None;
             true
         }
     }

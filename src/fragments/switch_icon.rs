@@ -101,3 +101,17 @@ pub fn res_loading_state() -> Html {
         </div>
     }
 }
+
+/// Overlay loader with blurred background
+pub fn res_loading_overlay(show: bool) -> Html {
+    if !show {
+        return html! {};
+    }
+    html! {
+        <div class="loader-overlay">
+            <span class="icon is-large">
+                <img src="/icons/mini_loading.svg" alt="" />
+            </span>
+        </div>
+    }
+}

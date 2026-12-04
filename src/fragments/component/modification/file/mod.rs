@@ -32,6 +32,7 @@ pub struct ModificationFilesTableCard {
     files_list: Vec<ShowFileInfo>,
     page_set: PaginateSet,
     current_items: i64,
+    loading: bool,
 }
 
 #[derive(Clone)]
@@ -55,6 +56,7 @@ impl Component for ModificationFilesTableCard {
             files_list: Vec::new(),
             page_set: PaginateSet::new(),
             current_items: 0,
+            loading: true,
         }
     }
 
@@ -71,8 +73,10 @@ impl Component for ModificationFilesTableCard {
         match msg {
             Msg::RequestModificationFilesList => {
                 if self.props.modification_uuid.len() != 36 {
+                    self.loading = false;
                     return true
                 }
+                self.loading = true;
                 let modification_uuid = self.props.modification_uuid.clone();
                 let ipt_modification_files_arg = component_modification_files_list::IptModificationFilesArg{
                     filesUuids: None,
@@ -91,6 +95,7 @@ impl Component for ModificationFilesTableCard {
             },
             Msg::ResponseError(err) => self.error = Some(err),
             Msg::GetModificationFilesListResult(res) => {
+                self.loading = false;
                 match resp_parsing(res, "componentModificationFilesList") {
                     Ok(result) => self.files_list = result,
                     Err(err) => link.send_message(Msg::ResponseError(err)),

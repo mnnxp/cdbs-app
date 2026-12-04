@@ -9,6 +9,7 @@ use crate::fragments::paginate::Paginate;
 use crate::services::{LocaleKey, resp_parsing};
 use crate::error::Error;
 use crate::fragments::list_errors::ListErrors;
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::fragments::file::{UploaderFiles, commit_msg_field};
 use crate::types::{PaginateSet, ShowFileInfo, UploadFile, UUID};
 use crate::gqls::make_query;
@@ -38,6 +39,7 @@ pub struct ManageModificationFilesCard {
     current_items: i64,
     total_items: i64,
     commit_msg: String,
+    loading: bool,
 }
 
 #[derive(Clone)]
@@ -73,6 +75,7 @@ impl Component for ManageModificationFilesCard {
             current_items: 0,
             total_items,
             commit_msg: String::new(),
+            loading: true,
         }
     }
 
@@ -88,8 +91,10 @@ impl Component for ManageModificationFilesCard {
         match msg {
             Msg::RequestModificationFilesList => {
                 if self.props.modification_uuid.len() != 36 {
+                    self.loading = false;
                     return true
                 }
+                self.loading = true;
                 let ipt_modification_files_arg = component_modification_files_list::IptModificationFilesArg{
                     filesUuids: None,
                     modificationUuid: self.props.modification_uuid.clone(),
@@ -135,6 +140,7 @@ impl Component for ManageModificationFilesCard {
             Msg::UpdateCommitMsg(data) => self.commit_msg = data,
             Msg::ResponseError(err) => self.error = Some(err),
             Msg::GetModificationFilesListResult(res) => {
+                self.loading = false;
                 match resp_parsing(res, "componentModificationFilesList") {
                     Ok(result) => {
                         self.files_list = result;
@@ -213,9 +219,10 @@ impl Component for ManageModificationFilesCard {
                         callback_upload_confirm={callback_upload_confirm}
                         />
                 </div>
-                <div class="column">
+                <div class="column has-overlay">
                     <p class="title is-5">{LocaleKey::FilesForModification.get_value()}</p>
                     <div class="buttons">
+                        {res_loading_overlay(self.loading)}
                         {for self.files_list.iter().map(|file| {
                             match self.files_deleted_list.get(&file.uuid) {
                                 Some(_) => html!{}, // removed file

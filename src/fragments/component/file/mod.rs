@@ -11,6 +11,7 @@ use graphql_client::GraphQLQuery;
 use wasm_bindgen_futures::spawn_local;
 use crate::error::Error;
 use crate::fragments::list_errors::ListErrors;
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::fragments::paginate::Paginate;
 use crate::types::{PaginateSet, ShowFileInfo, UUID};
 use crate::services::resp_parsing;
@@ -34,6 +35,7 @@ pub struct ComponentFilesBlock {
     page_set: PaginateSet,
     current_items: i64,
     total_items: i64,
+    loading: bool,
 }
 
 #[derive(Clone)]
@@ -61,6 +63,7 @@ impl Component for ComponentFilesBlock {
             page_set: PaginateSet::new(),
             current_items: 0,
             total_items: 0,
+            loading: true,
         }
     }
 
@@ -76,8 +79,10 @@ impl Component for ComponentFilesBlock {
         match msg {
             Msg::RequestComponentFilesList => {
                 if self.props.component_uuid.len() != 36 {
+                    self.loading = false;
                     return false
                 }
+                self.loading = true;
                 let ipt_component_files_arg = component_files_list::IptComponentFilesArg{
                     filesUuids: None,
                     componentUuid: self.props.component_uuid.clone(),
@@ -95,6 +100,7 @@ impl Component for ComponentFilesBlock {
             },
             Msg::ResponseError(err) => self.error = Some(err),
             Msg::GetComponentFilesListResult(res) => {
+                self.loading = false;
                 match resp_parsing(res, "componentFilesList") {
                     Ok(result) => {
                         self.files_list = result;
@@ -146,6 +152,7 @@ impl Component for ComponentFilesBlock {
         html!{<>
             <ListErrors error={self.error.clone()} clear_error={onclick_clear_error.clone()}/>
             <div class="buttons">
+                {res_loading_overlay(self.loading)}
                 {for self.files_list.iter().map(|file| {
                     match self.files_deleted_list.get(&file.uuid) {
                         Some(_) => html!{}, // removed file

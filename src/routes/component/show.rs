@@ -25,6 +25,7 @@ use crate::fragments::{
     img_showcase::ImgShowcase,
     three_showcase::ThreeShowcase,
     share_link::ShareLinkBtn,
+    switch_icon::res_loading_state,
 };
 use crate::services::content_adapter::{SHORT_TEXT_LEN, DateDisplay, Markdownable};
 use crate::services::{get_classes_table, get_logged_user, LocaleKey, resp_parsing, set_focus, set_history_back, title_changer, Counter};
@@ -316,66 +317,79 @@ impl Component for ShowComponent {
             false
         } else {
             self.props = props;
+            self.component = None;
+            self.file_arr.clear();
+            self.select_modification_uuid.clear();
+            self.select_fileset = None;
+            self.open_fileset_files_card = false;
+            self.open_discussion_card = false;
+            self.show_three_view = false;
+            self.error = None;
             true
         }
     }
 
     fn view(&self) -> Html {
         let onclick_clear_error = self.link.callback(|_| Msg::ClearError);
-
-        match &self.component {
-            Some(component_data) => html!{
-                <div class="component-page">
+        html!{
+            <div class="component-page">
+                <div class="container is-fluid page">
                     <ListErrors error={self.error.clone()} clear_error={onclick_clear_error.clone()}/>
-                    <div class="container is-fluid page">
-                        <div class="row">
-                            <div class="card column">
-                              {self.show_main_card(component_data)}
-                            </div>
-                            {match &self.select_fileset {
-                                Some(sf) => html!{
-                                    <FilesOfFilesetCard
-                                        show_card={self.open_fileset_files_card}
-                                        show_download_btn={true}
-                                        select_fileset={sf.clone()}
-                                    />
-                                },
-                                None => html!{},
-                            }}
-                            <br/>
-                            {self.show_component_discussion()}
-                            {self.show_modifications_table(component_data.modifications_count)}
-                            <br/>
-                            <div class="columns">
-                                <div class="column">
-                                    {self.show_component_standards(component_data)}
-                                </div>
-                                <div class="column">
-                                    {self.show_component_suppliers(component_data)}
-                                </div>
-                            </div>
-                            <SpecsTags
-                                show_manage_btn={false}
-                                component_uuid={component_data.uuid.clone()}
-                                specs={component_data.component_specs.clone()}
-                            />
-                            <br/>
-                            <KeywordsTags
-                                show_delete_btn={false}
-                                component_uuid={component_data.uuid.clone()}
-                                keywords={component_data.component_keywords.clone()}
-                            />
-                            <br/>
-                        </div>
-                    </div>
+                    {match &self.component {
+                        Some(component_data) => self.show_component_page(component_data),
+                        None => res_loading_state(),
+                    }}
                 </div>
-            },
-            None => html!{<ListErrors error={self.error.clone()} clear_error={onclick_clear_error.clone()}/>},
+            </div>
         }
     }
 }
 
 impl ShowComponent {
+    fn show_component_page(&self, component_data: &ComponentInfo) -> Html {
+        html!{
+            <div class="row">
+                <div class="card column">
+                {self.show_main_card(component_data)}
+                </div>
+                {match &self.select_fileset {
+                    Some(sf) => html!{
+                        <FilesOfFilesetCard
+                            show_card={self.open_fileset_files_card}
+                            show_download_btn={true}
+                            select_fileset={sf.clone()}
+                        />
+                    },
+                    None => html!{},
+                }}
+                <br/>
+                {self.show_component_discussion()}
+                {self.show_modifications_table(component_data.modifications_count)}
+                <br/>
+                <div class="columns">
+                    <div class="column">
+                        {self.show_component_standards(component_data)}
+                    </div>
+                    <div class="column">
+                        {self.show_component_suppliers(component_data)}
+                    </div>
+                </div>
+                <SpecsTags
+                    show_manage_btn={false}
+                    component_uuid={component_data.uuid.clone()}
+                    specs={component_data.component_specs.clone()}
+                />
+                <br/>
+                <KeywordsTags
+                    show_delete_btn={false}
+                    component_uuid={component_data.uuid.clone()}
+                    keywords={component_data.component_keywords.clone()}
+                />
+                <br/>
+            </div>
+        }
+    }
+
     fn show_main_card(&self, component_data: &ComponentInfo) -> Html {
         let show_description_btn = self.link.callback(|_| Msg::ShowDescription);
         let callback_select_fileset = self.link.callback(|value: FilesetProgramInfo| Msg::SelectFileset(value));
@@ -522,7 +536,7 @@ impl ShowComponent {
                     <li class={at.2} onclick={onclick_tab_component_files}><a>{LocaleKey::ComponentFiles.get_value()}</a></li>
                 </ul>
             </div>
-            <div class="card-content p-0">
+            <div class="card-content p-0 has-overlay">
                 <div class="content">
                     {match self.active_tab {
                         ActiveTab::Description => html!{

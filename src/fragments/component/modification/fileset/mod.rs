@@ -16,6 +16,7 @@ use wasm_bindgen_futures::spawn_local;
 
 use crate::error::Error;
 use crate::fragments::list_errors::ListErrors;
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::fragments::paginate::Paginate;
 use crate::fragments::file::{FileHeadersShow, FileInfoItemShow};
 use crate::services::{get_classes_table, LocaleKey, resp_parsing};
@@ -37,6 +38,7 @@ pub struct FilesOfFilesetCard {
     files_list: Vec<ShowFileInfo>,
     page_set: PaginateSet,
     current_items: i64,
+    loading: bool,
 }
 
 pub enum Msg {
@@ -59,6 +61,7 @@ impl Component for FilesOfFilesetCard {
             files_list: Vec::new(),
             page_set: PaginateSet::new(),
             current_items: 0,
+            loading: true,
         }
     }
 
@@ -73,31 +76,33 @@ impl Component for FilesOfFilesetCard {
 
         match msg {
             Msg::RequestFilesOfFileset => {
+                self.files_list.clear();
                 // request only if the uuid is provided and the card is showing
-                if self.props.select_fileset.uuid.len() == 36 && self.props.show_card {
-                    let ipt_file_of_fileset_arg = com_mod_files_of_fileset::IptFileOfFilesetArg{
-                        filesetUuid: self.props.select_fileset.uuid.clone(),
-                        fileUuids: None,
-                    };
-                    let ipt_sort = Some(com_mod_files_of_fileset::IptSort {
-                        byField: "name".to_string(),
-                        asDesc: false,
-                    });
-                    let ipt_paginate = Some(com_mod_files_of_fileset::IptPaginate {
-                        currentPage: self.page_set.current_page,
-                        perPage: self.page_set.per_page,
-                    });
-                    spawn_local(async move {
-                        let res = make_query(ComModFilesOfFileset::build_query(com_mod_files_of_fileset::Variables {
-                            ipt_file_of_fileset_arg,
-                            ipt_sort,
-                            ipt_paginate,
-                        })).await.unwrap();
-                        link.send_message(Msg::GetFilesOfFilesetResult(res));
-                    })
-                } else {
-                    self.files_list.clear();
+                if self.props.select_fileset.uuid.len() != 36 || !self.props.show_card {
+                    self.loading = false;
+                    return true
                 }
+                self.loading = true;
+                let ipt_file_of_fileset_arg = com_mod_files_of_fileset::IptFileOfFilesetArg{
+                    filesetUuid: self.props.select_fileset.uuid.clone(),
+                    fileUuids: None,
+                };
+                let ipt_sort = Some(com_mod_files_of_fileset::IptSort {
+                    byField: "name".to_string(),
+                    asDesc: false,
+                });
+                let ipt_paginate = Some(com_mod_files_of_fileset::IptPaginate {
+                    currentPage: self.page_set.current_page,
+                    perPage: self.page_set.per_page,
+                });
+                spawn_local(async move {
+                    let res = make_query(ComModFilesOfFileset::build_query(com_mod_files_of_fileset::Variables {
+                        ipt_file_of_fileset_arg,
+                        ipt_sort,
+                        ipt_paginate,
+                    })).await.unwrap();
+                    link.send_message(Msg::GetFilesOfFilesetResult(res));
+                })
             },
             Msg::ResponseError(err) => self.error = Some(err),
             Msg::ChangePaginate(page_set) => {
@@ -109,6 +114,7 @@ impl Component for FilesOfFilesetCard {
                 self.link.send_message(Msg::RequestFilesOfFileset);
             },
             Msg::GetFilesOfFilesetResult(res) => {
+                self.loading = false;
                 match resp_parsing(res, "componentModificationFilesOfFileset") {
                     Ok(result) => self.files_list = result,
                     Err(err) => link.send_message(Msg::ResponseError(err)),
@@ -147,8 +153,9 @@ impl Component for FilesOfFilesetCard {
                     <header class="card-header has-background-info-light">
                         <p class="card-header-title">{LocaleKey::FilesFromFileset.get_value()}</p>
                     </header>
-                    <div class="card-content">
+                    <div class="card-content has-overlay">
                         <div class="table-container">
+                            {res_loading_overlay(self.loading)}
                             <div class="content">
                                 <table class={classes_table}>
                                     <FileHeadersShow show_download_btn={self.props.show_download_btn} />

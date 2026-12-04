@@ -20,6 +20,7 @@ use crate::fragments::{
     share_link::ShareLinkBtn,
     discussion::DiscussionCommentsBlock,
     supplier_service::ServiceParamsTags,
+    switch_icon::res_loading_state,
 };
 use crate::services::content_adapter::Markdownable;
 use crate::services::{get_logged_user, LocaleKey, resp_parsing, set_history_back, title_changer};
@@ -189,57 +190,62 @@ impl Component for ShowService {
             false
         } else {
             self.props = props;
+            self.service = None;
+            self.error = None;
             true
         }
     }
 
     fn view(&self) -> Html {
         let onclick_clear_error = self.link.callback(|_| Msg::ClearError);
-
-        match &self.service {
-            Some(service_data) => html!{
-                <div class="service-page">
+        html!{
+            <div class="service-page">
+                <div class="container is-fluid page">
                     <ListErrors error={self.error.clone()} clear_error={onclick_clear_error} />
-                    <div class="container is-fluid page">
-                        <div class="row">
-                            <div class="card column">
-                              {self.show_main_card(service_data)}
-                            </div>
-                            <br/>
-                            {self.show_related_components_card(&service_data.uuid)}
-                            {self.show_service_discussion()}
-                            <div class="columns">
-                                <div class="column">
-                                    {self.show_service_params(service_data)}
-                                </div>
-                                <div class="column">
-                                    {self.show_service_files(service_data)}
-                                </div>
-                            </div>
-                            <SpecsTags
-                                show_manage_btn={false}
-                                service_uuid={service_data.uuid.clone()}
-                                specs={service_data.service_specs.clone()}
-                            />
-                            <br/>
-                            <KeywordsTags
-                                show_delete_btn={false}
-                                service_uuid={service_data.uuid.clone()}
-                                keywords={service_data.service_keywords.clone()}
-                            />
-                            <br/>
-                        </div>
-                    </div>
+                    {match &self.service {
+                        Some(service_data) => self.show_service_page(service_data),
+                        None => res_loading_state(),
+                    }}
                 </div>
-            },
-            None => html!{
-                <ListErrors error={self.error.clone()} clear_error={onclick_clear_error} />
-            },
+            </div>
         }
     }
 }
 
 impl ShowService {
+    fn show_service_page(&self, service_data: &ServiceInfo) -> Html {
+        html!{
+            <div class="row">
+                <div class="card column">
+                    {self.show_main_card(service_data)}
+                </div>
+                <br/>
+                {self.show_related_components_card(&service_data.uuid)}
+                {self.show_service_discussion()}
+                <div class="columns">
+                    <div class="column">
+                        {self.show_service_params(service_data)}
+                    </div>
+                    <div class="column">
+                        {self.show_service_files(service_data)}
+                    </div>
+                </div>
+                <SpecsTags
+                    show_manage_btn={false}
+                    service_uuid={service_data.uuid.clone()}
+                    specs={service_data.service_specs.clone()}
+                />
+                <br/>
+                <KeywordsTags
+                    show_delete_btn={false}
+                    service_uuid={service_data.uuid.clone()}
+                    keywords={service_data.service_keywords.clone()}
+                />
+                <br/>
+            </div>
+        }
+    }
+
     fn show_main_card(&self, service_data: &ServiceInfo) -> Html {
         // let show_description_btn = self.link.callback(|_| Msg::ShowDescription);
         let mut class_tag = classes!("tag", "is-medium");

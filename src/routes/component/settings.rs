@@ -25,6 +25,7 @@ use crate::fragments::{
         ComponentAccessBlock, ComponentStandardsCard, ComponentSuppliersCard, ComponentParamsTags, UpdateComponentFaviconCard,
         ModificationsTableEdit, ManageComponentFilesCard, SearchSpecsTags, AddKeywordsTags
     },
+    switch_icon::res_loading_state,
 };
 use crate::services::{get_from_value, get_logged_user, LocaleKey, get_value_response, resp_parsing, set_history_back};
 use crate::types::{
@@ -405,6 +406,7 @@ impl Component for ComponentSettings {
                                 {self.show_bottom_btn()}
                                 <br/>
                             </>},
+                            None if self.error.is_none() => res_loading_state(),
                             None => html!{},
                         }}
                     </div>
@@ -444,6 +446,8 @@ impl ComponentSettings {
                     <li class={at.4} onclick={onclick_tab_access}><a>{LocaleKey::Access.get_value()}</a></li>
                 </ul>
             </div>
+            <div class="card-content p-0 has-overlay">
+                <div class="content">
                 {match self.active_tab {
                     ActiveTab::Data => self.show_main_card(),
                     ActiveTab::ImagePreview => html!{
@@ -475,6 +479,8 @@ impl ComponentSettings {
                     ActiveTab::Access => self.access_block(),
                 }}
                 </div>
+            </div>
+            </div>
             </div>
         }
     }

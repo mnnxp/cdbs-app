@@ -9,6 +9,7 @@ use graphql_client::GraphQLQuery;
 use wasm_bindgen_futures::spawn_local;
 use crate::services::resp_parsing;
 use crate::error::Error;
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::fragments::paginate::Paginate;
 use crate::types::{UUID, ShowFileInfo, FilesetProgramInfo, PaginateSet};
 use crate::gqls::make_query;
@@ -33,6 +34,7 @@ pub struct FilesetFilesBlock {
     page_set: PaginateSet,
     current_items: i64,
     total_items: i64,
+    loading: bool,
 }
 
 #[derive(Clone)]
@@ -61,6 +63,7 @@ impl Component for FilesetFilesBlock {
             page_set: PaginateSet::new(),
             current_items: 0,
             total_items,
+            loading: true,
         }
     }
 
@@ -75,29 +78,32 @@ impl Component for FilesetFilesBlock {
         match msg {
             Msg::RequestFilesOfFileset => {
                 self.files.clear();
-                if self.props.select_fileset.uuid.len() == 36 {
-                    let ipt_file_of_fileset_arg = com_mod_files_of_fileset::IptFileOfFilesetArg{
-                        filesetUuid: self.props.select_fileset.uuid.clone(),
-                        fileUuids: None,
-                    };
-                    let ipt_sort = Some(com_mod_files_of_fileset::IptSort {
-                        byField: "name".to_string(),
-                        asDesc: false,
-                    });
-                    let ipt_paginate = Some(com_mod_files_of_fileset::IptPaginate {
-                        currentPage: self.page_set.current_page,
-                        perPage: self.page_set.per_page,
-                    });
-                    spawn_local(async move {
-                        let res = make_query(ComModFilesOfFileset::build_query(com_mod_files_of_fileset::Variables {
-                            ipt_file_of_fileset_arg,
-                            ipt_sort,
-                            ipt_paginate,
-                        })).await.unwrap();
-
-                        link.send_message(Msg::GetFilesOfFilesetResult(res));
-                    })
+                if self.props.select_fileset.uuid.len() != 36 {
+                    self.loading = false;
+                    return true
                 }
+                self.loading = true;
+                let ipt_file_of_fileset_arg = com_mod_files_of_fileset::IptFileOfFilesetArg{
+                    filesetUuid: self.props.select_fileset.uuid.clone(),
+                    fileUuids: None,
+                };
+                let ipt_sort = Some(com_mod_files_of_fileset::IptSort {
+                    byField: "name".to_string(),
+                    asDesc: false,
+                });
+                let ipt_paginate = Some(com_mod_files_of_fileset::IptPaginate {
+                    currentPage: self.page_set.current_page,
+                    perPage: self.page_set.per_page,
+                });
+                spawn_local(async move {
+                    let res = make_query(ComModFilesOfFileset::build_query(com_mod_files_of_fileset::Variables {
+                        ipt_file_of_fileset_arg,
+                        ipt_sort,
+                        ipt_paginate,
+                    })).await.unwrap();
+
+                    link.send_message(Msg::GetFilesOfFilesetResult(res));
+                })
             },
             Msg::RequestFilesetFilesCount => {
                 if self.props.select_fileset.uuid.len() == 36 {
@@ -123,6 +129,7 @@ impl Component for FilesetFilesBlock {
                 self.link.send_message(Msg::RequestFilesOfFileset);
             },
             Msg::GetFilesOfFilesetResult(res) => {
+                self.loading = false;
                 match resp_parsing(res, "componentModificationFilesOfFileset") {
                     Ok(res) => {
                         self.files = res;
@@ -162,6 +169,8 @@ impl Component for FilesetFilesBlock {
             }
             self.total_items = props.select_fileset.files_count;
             self.props = props;
+            self.page_set.to(1);
+            self.current_items = 0;
             self.link.send_message(Msg::RequestFilesOfFileset);
             true
         }
@@ -169,7 +178,9 @@ impl Component for FilesetFilesBlock {
 
     fn view(&self) -> Html {
         let onclick_paginate = self.link.callback(|page_set| Msg::ChangePaginate(page_set));
-        html!{<>
+        html!{
+            <div class="has-overlay">
+            {res_loading_overlay(self.loading)}
             <div class="buttons">
                 {for self.files.iter().map(|file| self.show_file_info(&file))}
             </div>
@@ -182,7 +193,8 @@ impl Component for FilesetFilesBlock {
                     total_items={self.total_items}
                 />
             </footer>
-        </>}
+            </div>
+        }
     }
 }
 

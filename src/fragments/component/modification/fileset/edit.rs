@@ -10,6 +10,7 @@ use crate::fragments::component::modification::fileset::modal::AddModificationFi
 use crate::services::{LocaleKey, resp_parsing};
 use crate::error::Error;
 use crate::fragments::list_errors::ListErrors;
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::fragments::buttons::{ft_custom_btn, ft_delete_pair_btn};
 use crate::fragments::file::{UploaderFiles, commit_msg_field};
 use crate::types::{UUID, UploadFile, FilesetProgramInfo};
@@ -39,6 +40,7 @@ pub struct ManageModificationFilesets {
     open_add_fileset_card: bool,
     get_confirm: UUID,
     commit_msg: String,
+    loading: bool,
 }
 
 pub enum Msg {
@@ -74,6 +76,7 @@ impl Component for ManageModificationFilesets {
             open_add_fileset_card: false,
             get_confirm: String::new(),
             commit_msg: String::new(),
+            loading: true,
         }
     }
 
@@ -90,18 +93,21 @@ impl Component for ManageModificationFilesets {
             Msg::RequestComponentModificationFilesetsData => {
                 debug!("Request filesets for modification uuid: {:?}", self.props.select_modification_uuid);
                 self.filesets.clear(); // clear old filesets
-                if self.props.select_modification_uuid.len() == 36 {
-                    let ipt_fileset_program_arg = component_modification_filesets::IptFilesetProgramArg{
-                        modificationUuid: self.props.select_modification_uuid.clone(),
-                        programIds: None,
-                    };
-                    spawn_local(async move {
-                        let res = make_query(ComponentModificationFilesets::build_query(
-                            component_modification_filesets::Variables { ipt_fileset_program_arg }
-                        )).await.unwrap();
-                        link.send_message(Msg::GetComponentModificationFilesetResult(res));
-                    })
+                if self.props.select_modification_uuid.len() != 36 {
+                    self.loading = false;
+                    return true
                 }
+                self.loading = true;
+                let ipt_fileset_program_arg = component_modification_filesets::IptFilesetProgramArg{
+                    modificationUuid: self.props.select_modification_uuid.clone(),
+                    programIds: None,
+                };
+                spawn_local(async move {
+                    let res = make_query(ComponentModificationFilesets::build_query(
+                        component_modification_filesets::Variables { ipt_fileset_program_arg }
+                    )).await.unwrap();
+                    link.send_message(Msg::GetComponentModificationFilesetResult(res));
+                })
             },
             Msg::RequestDeleteFileset(is_confirmed, fileset_uuid) => {
                 if !is_confirmed {
@@ -144,6 +150,7 @@ impl Component for ManageModificationFilesets {
                 })
             },
             Msg::GetComponentModificationFilesetResult(res) => {
+                self.loading = false;
                 match resp_parsing::<Vec<FilesetProgramInfo>>(res, "componentModificationFilesets") {
                     Ok(result) => {
                         debug!("Update modification filesets list");
@@ -229,8 +236,10 @@ impl Component for ManageModificationFilesets {
         let onclick_clear_error = self.link.callback(|_| Msg::ClearError);
         let callback_new_fileset = self.link.callback(|new_fileset| Msg::NewFileset(new_fileset));
         let callback_open_modal = self.link.callback(|_| Msg::ShowAddFilesetCard);
-        html!{<>
+        html!{
+            <div class="has-overlay">
             <ListErrors error={self.error.clone()} clear_error={onclick_clear_error.clone()}/>
+            {res_loading_overlay(self.loading)}
             {if self.filesets.is_empty() {
                 html!{}
             } else {
@@ -252,7 +261,8 @@ impl Component for ManageModificationFilesets {
                 on_close={callback_open_modal}
                 on_fileset_created={callback_new_fileset}
             />
-        </>}
+            </div>
+        }
     }
 }
 

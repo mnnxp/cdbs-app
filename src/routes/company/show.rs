@@ -20,6 +20,7 @@ use crate::fragments::{
     supplier_service::ServiceRequestBtn,
     company::{view_certificates, view_components, view_content, view_represents, view_services, view_standards, view_discussion},
     responsive::resizer,
+    switch_icon::res_loading_state,
 };
 use crate::services::content_adapter::{ContentDisplay, DateDisplay};
 use crate::services::{get_logged_user, LocaleKey, resp_parsing, set_history_back, title_changer, Counter};
@@ -255,6 +256,8 @@ impl Component for ShowCompany {
             false
         } else {
             self.props = props;
+            self.company = None;
+            self.error = None;
             true
         }
     }
@@ -262,23 +265,25 @@ impl Component for ShowCompany {
     fn view(&self) -> Html {
         let onclick_clear_error = self.link.callback(|_| Msg::ClearError);
 
-        match &self.company {
-            Some(company_data) => html!{
-                <div class="company-page">
+        html!{
+            <div class="company-page">
+                <div class="container is-fluid page">
                     <ListErrors error={self.error.clone()} clear_error={onclick_clear_error} />
-                    <div class="container is-fluid page">
-                        <div class="row">
-                            <div class="card">
-                              <div class="card-content">
-                                {self.view_card()}
+                    {match &self.company {
+                        Some(company_data) => html!{
+                            <div class="row">
+                                <div class="card">
+                                    <div class="card-content">
+                                        {self.view_card()}
+                                    </div>
+                                </div>
+                                {self.company_relate_object(company_data)}
                             </div>
-                          </div>
-                          {self.company_relate_object(company_data)}
-                        </div>
-                    </div>
+                        },
+                        None => res_loading_state(),
+                    }}
                 </div>
-            },
-            None => html!{<ListErrors error={self.error.clone()} clear_error={onclick_clear_error} />},
+            </div>
         }
     }
 }

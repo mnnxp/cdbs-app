@@ -7,6 +7,7 @@ use super::ManageFilesOfFilesetBlock;
 use crate::services::resp_parsing;
 use crate::error::Error;
 use crate::fragments::list_errors::ListErrors;
+use crate::fragments::switch_icon::res_loading_overlay;
 use crate::types::{UUID, FilesetProgramInfo};
 use crate::gqls::make_query;
 use crate::gqls::component::{ComponentModificationFilesets, component_modification_filesets};
@@ -24,6 +25,7 @@ pub struct ModificationFilesetsCard {
     link: ComponentLink<Self>,
     filesets_program: Vec<FilesetProgramInfo>,
     select_fileset_uuid: UUID,
+    loading: bool,
 }
 
 pub enum Msg {
@@ -45,6 +47,7 @@ impl Component for ModificationFilesetsCard {
             link,
             filesets_program: Vec::new(),
             select_fileset_uuid: String::new(),
+            loading: true,
         }
     }
 
@@ -60,21 +63,25 @@ impl Component for ModificationFilesetsCard {
         match msg {
             Msg::RequestComponentModificationFilesetsData => {
                 self.filesets_program.clear(); // fix for bug with displaying old files
-                if self.props.modification_uuid.len() == 36 {
-                    let ipt_fileset_program_arg = component_modification_filesets::IptFilesetProgramArg{
-                        modificationUuid: self.props.modification_uuid.clone(),
-                        programIds: None,
-                    };
-                    spawn_local(async move {
-                        let res = make_query(ComponentModificationFilesets::build_query(
-                            component_modification_filesets::Variables { ipt_fileset_program_arg }
-                        )).await.unwrap();
-                        link.send_message(Msg::GetComponentModificationFilesetResult(res));
-                    })
+                if self.props.modification_uuid.len() != 36 {
+                    self.loading = false;
+                    return true
                 }
+                self.loading = true;
+                let ipt_fileset_program_arg = component_modification_filesets::IptFilesetProgramArg{
+                    modificationUuid: self.props.modification_uuid.clone(),
+                    programIds: None,
+                };
+                spawn_local(async move {
+                    let res = make_query(ComponentModificationFilesets::build_query(
+                        component_modification_filesets::Variables { ipt_fileset_program_arg }
+                    )).await.unwrap();
+                    link.send_message(Msg::GetComponentModificationFilesetResult(res));
+                })
             },
             Msg::ResponseError(err) => self.error = Some(err),
             Msg::GetComponentModificationFilesetResult(res) => {
+                self.loading = false;
                 match resp_parsing::<Vec<FilesetProgramInfo>>(res, "componentModificationFilesets") {
                     Ok(res) => {
                         self.filesets_program = res;
@@ -114,14 +121,17 @@ impl Component for ModificationFilesetsCard {
     fn view(&self) -> Html {
         let onclick_clear_error = self.link.callback(|_| Msg::ClearError);
         let callback_select_fileset_uuid = self.link.callback(|value: UUID| Msg::SelectFileset(value));
-        html!{<>
+        html!{
+            <div class="has-overlay">
             <ListErrors error={self.error.clone()} clear_error={onclick_clear_error.clone()}/>
+            {res_loading_overlay(self.loading)}
             <ManageFilesOfFilesetBlock
                 select_modification_uuid={self.props.modification_uuid.clone()}
                 current_filesets_program={self.filesets_program.clone()}
                 callback_select_fileset_uuid={callback_select_fileset_uuid}
                 callback_open_fileset={self.props.callback_open_fileset.clone()}
             />
-        </>}
+            </div>
+        }
     }
 }

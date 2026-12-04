@@ -19,6 +19,7 @@ use crate::fragments::{
     component::CatalogComponents,
     standard::{StandardFilesCard, SpecsTags, KeywordsTags},
     img_showcase::ImgShowcase,
+    switch_icon::res_loading_state,
 };
 use crate::services::content_adapter::{SHORT_TEXT_LEN, DateDisplay, Markdownable};
 use crate::services::{get_logged_user, LocaleKey, resp_parsing, set_history_back, title_changer, Counter};
@@ -258,56 +259,61 @@ impl Component for ShowStandard {
             false
         } else {
             self.props = props;
+            self.standard = None;
+            self.error = None;
             true
         }
     }
 
     fn view(&self) -> Html {
         let onclick_clear_error = self.link.callback(|_| Msg::ClearError);
-
-        match &self.standard {
-            Some(standard_data) => html!{
-                <div class="standard-page">
+        html!{
+            <div class="standard-page">
+                <div class="container is-fluid page">
                     <ListErrors error={self.error.clone()} clear_error={onclick_clear_error} />
-                    <div class="container is-fluid page">
-                        <div class="row">
-                            <div class="card column">
-                              {self.show_main_card(standard_data)}
-                            </div>
-                            <br/>
-                            {match &self.show_related_components {
-                                true => html!{<>
-                                    {self.show_related_components_card(&standard_data.uuid)}
-                                    <br/>
-                                </>},
-                                false => html!{},
-                            }}
-                            {self.show_standard_files(standard_data)}
-                            <br/>
-                            <SpecsTags
-                                show_manage_btn={false}
-                                standard_uuid={standard_data.uuid.clone()}
-                                specs={standard_data.standard_specs.clone()}
-                            />
-                            <br/>
-                            <KeywordsTags
-                                show_delete_btn={false}
-                                standard_uuid={standard_data.uuid.clone()}
-                                keywords={standard_data.standard_keywords.clone()}
-                            />
-                            <br/>
-                        </div>
-                    </div>
+                    {match &self.standard {
+                        Some(standard_data) => self.show_standard_page(standard_data),
+                        None => res_loading_state(),
+                    }}
                 </div>
-            },
-            None => html!{
-                <ListErrors error={self.error.clone()} clear_error={onclick_clear_error} />
-            },
+            </div>
         }
     }
 }
 
 impl ShowStandard {
+    fn show_standard_page(&self, standard_data: &StandardInfo) -> Html {
+        html!{
+            <div class="row">
+                <div class="card column">
+                    {self.show_main_card(standard_data)}
+                </div>
+                <br/>
+                {match &self.show_related_components {
+                    true => html!{<>
+                        {self.show_related_components_card(&standard_data.uuid)}
+                        <br/>
+                    </>},
+                    false => html!{},
+                }}
+                {self.show_standard_files(standard_data)}
+                <br/>
+                <SpecsTags
+                    show_manage_btn={false}
+                    standard_uuid={standard_data.uuid.clone()}
+                    specs={standard_data.standard_specs.clone()}
+                />
+                <br/>
+                <KeywordsTags
+                    show_delete_btn={false}
+                    standard_uuid={standard_data.uuid.clone()}
+                    keywords={standard_data.standard_keywords.clone()}
+                />
+                <br/>
+            </div>
+        }
+    }
+
     fn show_main_card(&self, standard_data: &StandardInfo) -> Html {
         let show_description_btn = self.link.callback(|_| Msg::ShowDescription);
 
