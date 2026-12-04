@@ -174,6 +174,7 @@ impl Component for AddModificationFilesetsModal {
                 self.props.on_close.emit(());
                 self.search_query.clear();
                 self.selected_program_id = 0;
+                self.loading = false;
             }
             Msg::ClearError => self.error = None,
         }
