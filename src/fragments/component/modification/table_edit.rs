@@ -360,11 +360,14 @@ impl ModificationsTableEdit {
         let modification_data = self.current_modifications.iter().find(|x| x.uuid == self.select_modification_uuid);
         match modification_data {
             Some(md) => html!{
+                <div class="card-content has-overlay">
+                {res_loading_overlay(self.loading)}
                 <ModificationEdit
                     modification={md.clone()}
                     actual_statuses={self.actual_statuses.clone()}
                     callback_delete_modification={callback_delete_modification}
                     />
+                </div>
             },
             None => html!{},
         }
