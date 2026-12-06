@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
-use yew::{classes, html, Component, ComponentLink, Html, Properties, ShouldRender};
+use yew::{classes, html, Component, ComponentLink, Html, Properties, ShouldRender, KeyboardEvent, MouseEvent, TouchEvent};
 use wasm_bindgen_futures::spawn_local;
 use log::debug;
-use crate::services::image_detector;
+use crate::services::{image_detector, LocaleKey};
 use crate::types::{DownloadFile, UUID};
 
 pub struct ImgShowcase {
@@ -11,6 +11,7 @@ pub struct ImgShowcase {
     show_image: bool,
     link: ComponentLink<Self>,
     img_arr: BTreeMap<usize, DownloadFile>,
+    touch_x: Option<f64>,
 }
 
 #[derive(Properties, Clone)]
@@ -24,6 +25,10 @@ pub enum Msg {
     ParsingFiles,
     SetImgArr(BTreeMap<usize, DownloadFile>),
     SetSelectImg(usize),
+    Slide(i32),
+    Key(String),
+    TouchStart(f64),
+    TouchEnd(f64),
     ShowImg,
     Ignore,
 }
@@ -39,6 +44,7 @@ impl Component for ImgShowcase {
             link,
             show_image: false,
             img_arr: BTreeMap::new(),
+            touch_x: None,
         }
     }
 
@@ -68,8 +74,36 @@ impl Component for ImgShowcase {
                     link.send_message(Msg::SetImgArr(img_arr));
                 });
             },
-            Msg::SetImgArr(img_arr) => self.img_arr = img_arr,
+            Msg::SetImgArr(img_arr) => {
+                self.selected_img = self.selected_img.min(img_arr.len().saturating_sub(1));
+                self.img_arr = img_arr;
+            },
             Msg::SetSelectImg(index) => self.selected_img = index,
+            Msg::Slide(step) => {
+                let total = self.img_arr.len() as i32;
+                if total > 1 {
+                    self.selected_img = (self.selected_img as i32 + step).rem_euclid(total) as usize;
+                }
+            },
+            Msg::Key(key) => match key.as_str() {
+                "ArrowLeft" => link.send_message(Msg::Slide(-1)),
+                "ArrowRight" => link.send_message(Msg::Slide(1)),
+                "Escape" => self.show_image = false,
+                _ => (),
+            },
+            Msg::TouchStart(x) => self.touch_x = Some(x),
+            Msg::TouchEnd(x) => {
+                if let Some(start) = self.touch_x.take() {
+                    let dx = x - start;
+                    if dx.abs() > 40.0 {
+                        if dx < 0.0 {
+                            link.send_message(Msg::Slide(1));
+                        } else {
+                            link.send_message(Msg::Slide(-1));
+                        }
+                    }
+                }
+            },
             Msg::ShowImg => self.show_image = !self.show_image,
             Msg::Ignore => {}
         };
@@ -92,30 +126,43 @@ impl Component for ImgShowcase {
     }
 
     fn view(&self) -> Html {
+        if self.img_arr.is_empty() {
+            return html!{<div class="pl-3" />};
+        }
+        let total = self.img_arr.len();
         let onclick_show_image = self.link.callback(|_| Msg::ShowImg);
-
-        match self.img_arr.is_empty() {
-            true => html!{<div style="padding-left: 0.75rem;" />}, // <-- not found images for display
-            false => html!{
-                <div class="column is-one-quarter show-img-box m-0">
-                    <div class="showImg">
-                      <div class="outBox">
+        let onkeydown = self.link.callback(|e: KeyboardEvent| Msg::Key(e.key()));
+        let ontouchstart = self.link.callback(|e: TouchEvent| {
+            Msg::TouchStart(e.changed_touches().get(0).map(|t| t.client_x() as f64).unwrap_or_default())
+        });
+        let ontouchend = self.link.callback(|e: TouchEvent| {
+            Msg::TouchEnd(e.changed_touches().get(0).map(|t| t.client_x() as f64).unwrap_or_default())
+        });
+        html!{
+            <div class="column is-one-quarter show-img-box m-0">
+                <div class="showImg img-slider" tabindex="0"
+                    onkeydown={onkeydown}
+                    ontouchstart={ontouchstart}
+                    ontouchend={ontouchend}>
+                    <div class="outBox">
                         <div class="itemBox">
-                          {for self.img_arr.iter().map(|x|
-                            {self.item_generator(x.clone())}
-                          )}
+                            {for self.img_arr.iter().map(|x| self.item_generator(x))}
                         </div>
-                      </div>
-                      <div class="mainImgBox">
-                          {match self.img_arr.get(&self.selected_img) {
-                              Some(img_data) => html!{<img onclick={onclick_show_image} src={img_data.download_url.clone()} alt="" srcset="" />},
-                              None => html!{}, // <-- not found image for display
-                          }}
-                      </div>
-                      {self.modal_full_image()}
                     </div>
+                    <div class="mainImgBox">
+                        {match self.img_arr.get(&self.selected_img) {
+                            Some(img_data) => html!{
+                                <img key={img_data.uuid.clone()}
+                                    class="slide-img"
+                                    onclick={onclick_show_image}
+                                    src={img_data.download_url.clone()} alt="" />
+                            },
+                            None => html!{},
+                        }}
+                    </div>
+                    {self.modal_full_image(total)}
                 </div>
-            }
+            </div>
         }
     }
 }
@@ -125,25 +172,41 @@ impl ImgShowcase {
         &self,
         img_item: (&usize, &DownloadFile)
     ) -> Html {
-        let (idx, image) = img_item;
+        let (idx, img_data) = img_item;
         let saved_idx = *idx;
         let onclick_select_img = self.link.callback(move |_| Msg::SetSelectImg(saved_idx));
 
         let mut classes_img = classes!("item");
-        if self.selected_img == saved_idx { classes_img.push("active") };
+        if self.selected_img == saved_idx {
+            classes_img.push("active")
+        };
 
         html!(
-            <div class={classes_img}
-                onclick={onclick_select_img}
-            >
-              <img src={image.download_url.clone()} alt="" srcset="" />
+            <div key={img_data.uuid.clone()} class={classes_img} onclick={onclick_select_img}>
+                <img src={img_data.download_url.clone()} loading="lazy" alt={img_data.filename.clone()} />
             </div>
         )
     }
 
-    fn modal_full_image(&self) -> Html {
-        let onclick_show_image = self.link.callback(|_| Msg::ShowImg);
+    fn slider_nav(&self, total: usize) -> Html {
+        if total < 2 {
+            return html!{}
+        }
+        let prev = self.link.callback(|e: MouseEvent| { e.stop_propagation(); Msg::Slide(-1) });
+        let next = self.link.callback(|e: MouseEvent| { e.stop_propagation(); Msg::Slide(1) });
+        html!{<>
+            <button class="button is-ghost slide-nav is-prev" onclick={prev} aria-label={LocaleKey::PreviousImage.get_value()}>
+                <span class="icon is-small"><i class="fas fa-chevron-left"></i></span>
+            </button>
+            <button class="button is-ghost slide-nav is-next" onclick={next} aria-label={LocaleKey::NextImage.get_value()}>
+                <span class="icon is-small"><i class="fas fa-chevron-right"></i></span>
+            </button>
+            <span class="slide-counter">{format!("{}/{}", self.selected_img + 1, total)}</span>
+        </>}
+    }
 
+    fn modal_full_image(&self, total: usize) -> Html {
+        let onclick_show_image = self.link.callback(|_| Msg::ShowImg);
         let class_modal = match &self.show_image {
             true => "modal is-active",
             false => "modal",
@@ -152,16 +215,19 @@ impl ImgShowcase {
         match self.img_arr.get(&self.selected_img) {
             Some(img_data) => html! {
                 <div class={class_modal}>
-                  <div class="modal-background" onclick={onclick_show_image.clone()} />
-                  <div class="modal-content">
-                    <p class="image">
-                      <img src={img_data.download_url.clone()} loading="lazy" />
-                    </p>
-                  </div>
-                  <button class="modal-close is-large" aria-label="close" onclick={onclick_show_image} />
+                    <div class="modal-background" onclick={onclick_show_image.clone()} />
+                    <div class="modal-content img-slider-modal">
+                        <p class="image">
+                            <img key={img_data.uuid.clone()} class="slide-img"
+                                src={img_data.download_url.clone()} loading="lazy"
+                                alt={img_data.filename.clone()} />
+                        </p>
+                        {self.slider_nav(total)}
+                    </div>
+                    <button class="modal-close is-large" aria-label={LocaleKey::Close.get_value()} onclick={onclick_show_image} />
                 </div>
             },
-            None => html!{}, // <-- not found image for shown in modal
+            None => html!{},
         }
     }
 }

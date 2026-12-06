@@ -533,4 +533,6 @@ pub(crate) const LOCAL_EN: [&str; MAX_KEY] = [
     "Screenshot",
     "Open-source multi-CAD hub for 3D models and drawings",
     "Browse all",
+    "Previous",
+    "Next",
 ];

@@ -63,6 +63,9 @@ features = [
   "File",
   "FileList",
   "TextMetrics",
+  "Touch",
+  "TouchEvent",
+  "TouchList",
 ]
 version = "0.3.69"
 

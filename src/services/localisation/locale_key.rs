@@ -1064,5 +1064,9 @@ pub(crate) enum LocaleKey {
     PlatformDescription,
     /// Browse all
     BrowseAll,
+    /// Previous
+    PreviousImage,
+    /// Next
+    NextImage,
     _Count,
 }

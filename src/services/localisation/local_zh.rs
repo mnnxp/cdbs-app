@@ -533,4 +533,6 @@ pub(crate) const LOCAL_ZH: [&str; MAX_KEY] = [
     "截图",
     "开源多 CAD 3D 模型与图纸中心",
     "浏览全部",
+    "上一张",
+    "下一张",
 ];
