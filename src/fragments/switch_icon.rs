@@ -1,5 +1,6 @@
 use yew::{html, Callback, MouseEvent, Html, Classes, classes};
 use crate::{services::{ext_str, image_detector}, types::Pathname};
+use crate::types::{DownloadFile, ShowFileInfo};
 
 pub fn res_btn(
   classes_icon: Classes,
@@ -113,5 +114,31 @@ pub fn res_loading_overlay(show: bool) -> Html {
                 <img src="/icons/mini_loading.svg" alt="" />
             </span>
         </div>
+    }
+}
+
+/// Returns an img element with lazy loading and a unique key
+pub fn render_img(uuid: String, download_url: String) -> Html {
+    html! {
+        <img
+            key={uuid}
+            src={download_url}
+            alt=""
+            loading="lazy"
+        />
+    }
+}
+
+impl DownloadFile {
+    /// Renders an image with lazy loading
+    pub fn render_image(&self) -> Html {
+        render_img(self.uuid.clone(), self.download_url.clone())
+    }
+}
+
+impl ShowFileInfo {
+    /// Renders an image with lazy loading
+    pub fn render_image(&self) -> Html {
+        render_img(self.uuid.clone(), self.download_url.clone())
     }
 }

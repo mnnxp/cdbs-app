@@ -93,7 +93,6 @@ impl ListItemService {
             owner_user,
             owner_company,
             service_status,
-            files,
             updated_at,
             ..
         } = &self.props.data;
@@ -108,7 +107,6 @@ impl ListItemService {
                   <div class="media-left">
                    <figure class="image is-96x96">
                       <div class="top-tag" >{service_status.name.to_string()}</div>
-                      <img src={files.first().map(|x| x.download_url.clone()).unwrap_or_default()} loading="lazy" alt="Image" />
                     </figure>
                   </div>
                   <div class="media-content" onclick={onclick_open_service.clone()}>
@@ -172,7 +170,6 @@ impl ListItemService {
             <div class="innerBox" >
               <div class="imgBox" >
                 <div class="top-tag" >{service_status.name.to_string()}</div>
-                <img src="https://bulma.io/images/placeholders/128x128.png" alt="Image" />
               </div>
               <div class="has-text-weight-bold is-size-4">{name}</div>
               <div class="overflow-title">

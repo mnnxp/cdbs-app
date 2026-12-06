@@ -81,10 +81,7 @@ impl ListItemUser {
             <article class="media center-media">
               <div class="media-left">
                 <figure class="image is-96x96">
-                  <img
-                    src={image_file.download_url.to_string()} alt="Favicon profile"
-                    loading="lazy"
-                  />
+                  {image_file.render_image()}
                 </figure>
               </div>
               <div class="media-content" style="min-width: 0px;">
@@ -120,10 +117,7 @@ impl ListItemUser {
           <div class="boxItem"  onclick={onclick_open_profile.clone()}>
             <div class="innerBox" >
               <div class="imgBox" >
-                <img
-                    src={image_file.download_url.to_string()} alt="Favicon profile"
-                    loading="lazy"
-                />
+                {image_file.render_image()}
               </div>
               <div class="overflow-title has-text-weight-bold is-size-4" >
                 {format!("{} {}", firstname, lastname)}

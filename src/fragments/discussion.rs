@@ -382,7 +382,7 @@ impl DiscussionCommentsBlock {
                 <article id={format!("comment-{}", comment_uuid)} class="comment mt-5 box">
                     <div class="comment-info">
                         <div class="comment-avatar">
-                            <img src={author.image_file.download_url.clone()} alt="Author"/>
+                            {author.image_file.render_image()}
                         </div>
                         <div class="comment-username mr-1">
                             <GoToUser data = {author.clone()} />

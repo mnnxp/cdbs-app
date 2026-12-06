@@ -426,7 +426,7 @@ impl ComponentSuppliersCard {
             <div class={class_item} onclick={onclick_company_item}>
                 <div class="is-flex is-align-items-center is-flex-grow-1">
                     <div class="image is-32x32 mr-2">
-                        <img src={company.image_file.download_url.clone()} alt="Logo" />
+                        {company.image_file.render_image()}
                     </div>
                     <div class="is-flex-grow-1">
                         <div class="is-flex is-align-items-center is-flex-wrap-wrap">

@@ -278,7 +278,7 @@ impl AddUserAccessModal {
             <div class={class_item} onclick={onclick_user_item}>
                 <div class="is-flex is-align-items-center">
                     <div class="image is-32x32 mr-2">
-                        <img src={user.image_file.download_url.clone()} alt={LocaleKey::Avatar.get_value()} />
+                        {user.image_file.render_image()}
                     </div>
                     <div>
                         <p>{user.to_display()}</p>

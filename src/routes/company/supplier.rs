@@ -259,10 +259,7 @@ impl ShowSupplierCompany {
               <div class="columns">
                 <div class="box">
                   <figure class={classes!("container", "image", "is-128x128")}>
-                    <img
-                        src={company_data.image_file.download_url.to_string()} alt="Favicon company"
-                        loading="lazy"
-                    />
+                    {company_data.image_file.render_image()}
                   </figure>
                 </div>
                 <div class={classes!("column", "is-three-fifths")}>

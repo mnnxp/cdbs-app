@@ -170,7 +170,7 @@ impl ListItemCompany {
                   <div class="media-left" onclick={onclick_open_company.clone()}>
                     <figure class="image is-96x96">
                         <div hidden={!is_supplier} class="top-tag" >{LocaleKey::Supplier.get_value()}</div>
-                        <img src={image_file.download_url.clone()} alt="Favicon company" loading="lazy" />
+                        {image_file.render_image()}
                     </figure>
                   </div>
                   <div class="media-content" onclick={onclick_open_company.clone()}>
@@ -228,7 +228,7 @@ impl ListItemCompany {
               <div onclick={onclick_open_company.clone()}>
                 <div class="imgBox">
                   <div class="top-tag" hidden={!is_supplier} >{LocaleKey::Supplier.get_value()}</div>
-                  <img src={image_file.download_url.to_string()} alt="Favicon profile" loading="lazy" />
+                  {image_file.render_image()}
                 </div>
                 <p class="overflow-title has-text-weight-bold is-size-4">{shortname}</p>
               </div>

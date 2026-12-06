@@ -161,11 +161,7 @@ impl ListItemStandard {
               <article class="media center-media">
                   <div class="media-left">
                     <figure class="image is-96x96">
-                      // <img src="https://bulma.io/images/placeholders/128x128.png" alt="Image" />
-                      <img
-                        src={image_file.download_url.clone()} alt="Image standard"
-                        loading="lazy"
-                      />
+                      {image_file.render_image()}
                     </figure>
                   </div>
                   <div class="media-content" onclick={show_standard_btn.clone()}>
@@ -222,11 +218,7 @@ impl ListItemStandard {
             <div class="innerBox" >
               <div class="imgBox" >
                 <div class="top-tag" >{standard_status.name.to_string()}</div>
-                // <img src="https://bulma.io/images/placeholders/128x128.png" alt="Image" />
-                <img
-                  src={image_file.download_url.clone()} alt="Image standard"
-                  loading="lazy"
-                />
+                {image_file.render_image()}
               </div>
               <div class="has-text-weight-bold is-size-4">{name}</div>
               <div class="overflow-title">

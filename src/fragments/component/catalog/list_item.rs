@@ -103,7 +103,7 @@ impl ListItem {
             <article class="media center-media">
               <div class="media-left" onclick={onclick_open_component.clone()}>
                 <figure class="image is-96x96">
-                  <img src={self.props.data.image_file.download_url.clone()} alt="Image" />
+                  {self.props.data.image_file.render_image()}
                 </figure>
               </div>
               <div class="media-content" onclick={onclick_open_component.clone()}>
@@ -161,7 +161,7 @@ impl ListItem {
             <div class="innerBox" >
               <div onclick={onclick_open_component.clone()}>
                 <div class="imgBox">
-                  <img src={self.props.data.image_file.download_url.clone()} alt="Image" />
+                  {self.props.data.image_file.render_image()}
                 </div>
                 <p>{self.show_owner()}</p>
                 <p class="overflow-title has-text-weight-bold is-size-4">
