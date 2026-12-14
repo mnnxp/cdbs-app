@@ -132,7 +132,7 @@ impl Paginate {
         let onclick_set_page = self.link.callback(|_| Msg::SetPage);
         let total_page = match self.total_page > 0 {
             true => format!("/{}", self.total_page),
-            false => String::from("/?"),
+            false => String::from("/-"),
         };
         html!{
             <div class="button pagination-smart"
