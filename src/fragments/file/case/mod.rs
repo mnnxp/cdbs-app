@@ -143,6 +143,8 @@ impl Component for FileShowcase {
         false
       } else {
         self.files_deleted_list.clear();
+        // Reset active revision only if switching to a different file (by filename).
+        // Keeps the previously selected revision when reopening the same file.
         if self.props.file_info.filename != props.file_info.filename {
           self.active_revision = props.file_info.uuid.clone();
         }
@@ -234,20 +236,19 @@ impl FileShowcase {
         <td>{file_info.commit_msg.clone()}</td>
         <td>{file_info.owner_user.to_display()}</td>
         <td>{file_info.created_at.date_to_display()}</td>
-        <td>{match select_str.is_empty() {
-          true => html!{
-            <div class="buttons">
-              {self.show_set_active_btn(file_info.uuid.clone())}
-              {self.show_delete_btn(file_info.uuid.clone())}
-            </div>
-          },
-          false => html!{
-            <div class="buttons">
-              {ft_download_btn(self.props.file_info.download_url.clone(), true)}
-              {self.show_delete_btn(file_info.uuid.clone())}
-            </div>
-          },
-        }}</td>
+        <td>
+          <div class="buttons">
+            {match self.props.file_delete_callback.is_some() {
+              true => self.show_delete_btn(file_info.uuid.clone()),
+              false => html!{},
+            }}
+            {ft_download_btn(file_info.download_url.clone(), true)}
+            {match select_str.is_empty() && self.props.file_delete_callback.is_some() {
+              true => self.show_set_active_btn(file_info.uuid.clone()),
+              false => html!{},
+            }}
+          </div>
+        </td>
       </tr>
     }
   }
@@ -255,7 +256,7 @@ impl FileShowcase {
   fn show_info_card(&self, file_uuid: UUID) -> Html {
     html!{<>
       {self.show_full_info_file()}
-      {match &self.props.file_delete_callback.is_some() {
+      {match self.props.file_delete_callback.is_some() {
         true => html!{
           <div class="buttons">
             {ft_download_full_btn(self.props.file_info.download_url.clone())}
@@ -306,15 +307,12 @@ impl FileShowcase {
   fn show_set_active_btn(&self, file_uuid: UUID) -> Html {
     let onclick_set_active_btn = self.link.callback(move |_| Msg::SetActiveRev(file_uuid.clone()));
 
-    match &self.props.file_delete_callback.is_some() {
-      true => html!{
-        <button class="button is-white" onclick={onclick_set_active_btn} >
-          <span class="icon">
-            <i class="fas fa-angle-double-left" style="color: #1872f0;" aria-hidden="true"></i>
-          </span>
-        </button>
-      },
-      false => html!{},
+    html!{
+      <button class="button is-white" onclick={onclick_set_active_btn} >
+        <span class="icon">
+          <i class="fas fa-angle-double-left" style="color: #1872f0;" aria-hidden="true"></i>
+        </span>
+      </button>
     }
   }
 
@@ -323,16 +321,15 @@ impl FileShowcase {
     let onclick_delete_btn =
       self.link.callback(move |_| Msg::ClickDeleteFile(file_uuid.clone()));
 
-    match (&self.props.file_delete_callback.is_some(), self.get_confirm == file_uuid_cl) {
-      (true, true) => self.show_delete_full_btn(file_uuid_cl),
-      (true, false) => html!{
+    match self.get_confirm == file_uuid_cl {
+      true => self.show_delete_full_btn(file_uuid_cl),
+      false => html!{
         <button class="button is-danger is-inverted" onclick={onclick_delete_btn} >
           <span class="icon">
             <i class="fa fa-trash" aria-hidden="true"></i>
           </span>
         </button>
       },
-      _ => html!{},
     }
   }
 
@@ -340,7 +337,7 @@ impl FileShowcase {
     let onclick_delete_btn =
       self.link.callback(move |_| Msg::ClickDeleteFile(file_uuid.clone()));
 
-    match &self.props.file_delete_callback.is_some() {
+    match self.props.file_delete_callback.is_some() {
       true => html!{
         <button class="button is-danger is-fullwidth" onclick={onclick_delete_btn} >
           <span class="icon">
