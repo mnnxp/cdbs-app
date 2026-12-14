@@ -8,7 +8,7 @@
   <h3>CADBase Platform Frontend</h3>
 
   <p>
-    CADBase is a digital platform for sharing 3D models, drawings, and engineering data. This frontend provides an interface for exploring, managing, and interacting with engineering components and companies.
+    CADBase is an open-source digital platform for sharing 3D models, drawings, and engineering data. This frontend provides an interface for exploring, managing, and interacting with engineering components and companies.
     <br />
     <a href="https://cadbase.rs">View site</a>
     ·
@@ -117,9 +117,16 @@ Many thanks to all of you who have contributed to the projects listed above and 
 <!-- GETTING STARTED -->
 ## Getting Started
 
-### In one-command
+### Self-Hosting
 
-You can deploy the entire CADBase platform (including the database, backend API, background processor, and frontend) automatically using the one-command installation script.
+Deploy the full CADBase stack (database, API, background processor, frontend) on your own infrastructure with Docker Compose or Kubernetes.
+
+See the Self-Hosting Guide:
+[EN](https://cadbase.rs/en/overviews/self-hosting/) · [RU](https://cadbase.ru/ru/overviews/self-hosting/) · [ZH](https://cadbase.org/zh/overviews/self-hosting/)
+
+The guide covers one-command installation, external PostgreSQL and S3 configuration, HTTPS/TLS via reverse proxy, and a Docker Compose cheat sheet.
+
+#### In one-command
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSLf https://gitlab.com/cadbase/cdbs-installer/-/raw/master/cdbs_start.sh | bash
@@ -127,11 +134,9 @@ curl --proto '=https' --tlsv1.2 -sSLf https://gitlab.com/cadbase/cdbs-installer/
 
 **What the script does:**
 1. **Environment Check:** Verifies if `git`, `docker`, `openssl`, and `curl` are installed.
-2. **Configuration:** Creates a `cdbs` directory and a `setup.config` file with default values. 
+2. **Configuration:** Creates a `cdbs` directory and a `setup.config` file with default values.
 3. **Pauses for customization:** You can press **Enter** to accept the default settings (uses local S3 stubs and generates self-signed SSL certificates) for a quick local test.
 4. **Build & Launch:** Syncs the repositories, builds the containers, and initializes the database.
-
-For more details on production configurations (such as connecting external PostgreSQL or corporate S3 buckets), refer to the [CADBase Self-Hosting Guide](https://cadbase.rs/rs/overviews/self-hosting/) [RU](https://cadbase.ru/ru/overviews/self-hosting/) [ZH](https://cadbase.org/org/overviews/self-hosting/).
 
 ### Manual
 
