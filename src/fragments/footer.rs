@@ -71,6 +71,9 @@ impl Component for Footer {
                             <a class="social-network" href="https://gitlab.com/cadbase" target="_blank" title="CADBase Source Codes" rel="noopener noreferrer">
                                 <i class={vec!("fab", "fa-lg", "fa-gitlab")}></i>
                             </a>
+                            <a class="social-network" href="https://github.com/mnnxp/cdbs-app" target="_blank" title="CADBase App Source Codes" rel="noopener noreferrer">
+                                <i class={vec!("fab", "fa-lg", "fa-github")}></i>
+                            </a>
                             <a class="social-network" href="https://hachyderm.io/@cadbase" target="_blank" rel="noopener noreferrer" title="Mastodon">
                                 <i class={vec!("fab", "fa-lg", "fa-mastodon")}></i>
                             </a>
