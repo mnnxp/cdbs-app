@@ -121,8 +121,7 @@ Many thanks to all of you who have contributed to the projects listed above and 
 
 Deploy the full CADBase stack (database, API, background processor, frontend) on your own infrastructure with Docker Compose or Kubernetes.
 
-See the Self-Hosting Guide:
-[EN](https://cadbase.rs/en/overviews/self-hosting/) · [RU](https://cadbase.ru/ru/overviews/self-hosting/) · [ZH](https://cadbase.org/zh/overviews/self-hosting/)
+See the [Self-Hosting Guide EN](https://cadbase.rs/en/overviews/self-hosting/) / [RU](https://cadbase.ru/ru/overviews/self-hosting/) / [ZH](https://cadbase.org/zh/overviews/self-hosting/)
 
 The guide covers one-command installation, external PostgreSQL and S3 configuration, HTTPS/TLS via reverse proxy, and a Docker Compose cheat sheet.
 
@@ -262,7 +261,6 @@ Xia TianHao - [Sansx](https://github.com/sansx) (GitHub)
 * [Canduma](https://github.com/clifinger/canduma)
 * [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
 * [Choose an Open Source License](https://choosealicense.com)
-* [Container Registry](https://container-registry.com)
 * [Img Shields](https://shields.io)
 * [Jordan Leigh](https://jordizle.com)
 
